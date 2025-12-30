@@ -3,6 +3,15 @@
 # dependencies
 node_modules/
 
+
+
+
+
+
+
+EXPO_PUBLIC_OPENAI_API_KEY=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
+
+
 # Expo
 .expo/
 dist/
