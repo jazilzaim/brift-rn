@@ -30,10 +30,17 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="search"
+        name="suspects"
         options={{
-          title: 'Search',
-          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="magnifyingglass" color={color} />,
+          title: 'Suspects',
+          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="person.fill.questionmark" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="chat"
+        options={{
+          title: 'AI Analysis',
+          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="brain" color={color} />,
         }}
       />
       <Tabs.Screen

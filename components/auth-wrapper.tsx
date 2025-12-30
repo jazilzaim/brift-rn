@@ -23,15 +23,29 @@ export function AuthWrapper({ children }: { children: React.ReactNode }) {
       if (currentRoute !== 'sign-in' && currentRoute !== 'sign-up') {
         router.replace('/sign-in');
       }
-    } else if (!hasUsername) {
-      // Authenticated but no username/organization - go to username screen
-      if (currentRoute !== 'username') {
-        router.replace('/username');
-      }
     } else {
-      // Authenticated with username - go to main app
-      if (inAuthGroup) {
-        router.replace('/(tabs)');
+      // User is authenticated
+      if (hasUsername) {
+        // User has profile - go to main app
+        if (inAuthGroup) {
+          router.replace('/(tabs)');
+        }
+      } else {
+        // User doesn't have profile
+        // Only show username screen if coming from sign-up flow
+        // For sign-in, go directly to tabs
+        if (currentRoute === 'username') {
+          // Already on username screen, stay here
+          return;
+        } else if (currentRoute === 'sign-up') {
+          // Just signed up - redirect to username screen
+          router.replace('/username');
+        } else {
+          // Signing in or already authenticated - go to tabs (skip username screen)
+          if (inAuthGroup) {
+            router.replace('/(tabs)');
+          }
+        }
       }
     }
   }, [isAuthenticated, hasUsername, loading, segments]);

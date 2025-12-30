@@ -7,10 +7,12 @@ import {
   TouchableOpacity,
   SafeAreaView,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { ClubhouseColors } from '@/constants/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const activeOperations = [
     { id: 1, title: 'Operation Alpha', host: '@agent01', time: '14:00', agents: 8 },
     { id: 2, title: 'Surveillance Detail', host: '@agent05', time: '16:00', agents: 5 },
@@ -32,10 +34,21 @@ export default function HomeScreen() {
       <ScrollView style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Operations Center</Text>
-          <TouchableOpacity style={styles.createButton}>
-            <IconSymbol name="plus.circle.fill" size={28} color={ClubhouseColors.primary} />
-          </TouchableOpacity>
         </View>
+        
+        <TouchableOpacity 
+          style={styles.quickActionCard}
+          onPress={() => router.push('/(tabs)/suspects')}
+        >
+          <IconSymbol name="person.fill.questionmark" size={32} color={ClubhouseColors.primary} />
+          <View style={styles.quickActionContent}>
+            <Text style={styles.quickActionTitle}>Suspect Records</Text>
+            <Text style={styles.quickActionSubtitle}>
+              Input and analyze suspect data for pattern detection
+            </Text>
+          </View>
+          <IconSymbol name="chevron.right" size={20} color={ClubhouseColors.textTertiary} />
+        </TouchableOpacity>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Active Operations</Text>
@@ -241,5 +254,28 @@ const styles = StyleSheet.create({
   suggestedHost: {
     fontSize: 14,
     color: ClubhouseColors.textSecondary,
+  },
+  quickActionCard: {
+    flexDirection: 'row',
+    backgroundColor: ClubhouseColors.surface,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+    alignItems: 'center',
+    gap: 16,
+  },
+  quickActionContent: {
+    flex: 1,
+  },
+  quickActionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: ClubhouseColors.text,
+    marginBottom: 4,
+  },
+  quickActionSubtitle: {
+    fontSize: 14,
+    color: ClubhouseColors.textSecondary,
+    lineHeight: 20,
   },
 });
