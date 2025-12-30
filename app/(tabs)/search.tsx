@@ -31,7 +31,7 @@ export default function SearchScreen() {
           <IconSymbol name="magnifyingglass" size={20} color={ClubhouseColors.textSecondary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search rooms, people, topics..."
+            placeholder="Search operations, agents, channels..."
             placeholderTextColor={ClubhouseColors.textTertiary}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -40,23 +40,23 @@ export default function SearchScreen() {
         </View>
 
         <ScrollView style={styles.resultsContainer}>
-          <Text style={styles.sectionTitle}>Trending Topics</Text>
+          <Text style={styles.sectionTitle}>Active Channels</Text>
           <View style={styles.topicList}>
-            {['Technology', 'Business', 'Politics', 'Culture', 'Sports'].map((topic, index) => (
+            {['Surveillance', 'Tactical', 'Intelligence', 'Operations', 'Briefing'].map((topic, index) => (
               <TouchableOpacity key={index} style={styles.topicItem}>
                 <Text style={styles.topicText}>#{topic}</Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          <Text style={[styles.sectionTitle, { marginTop: 32 }]}>Suggested People</Text>
+          <Text style={[styles.sectionTitle, { marginTop: 32 }]}>Field Agents</Text>
           <View style={styles.peopleList}>
             {[1, 2, 3].map((item) => (
               <TouchableOpacity key={item} style={styles.personItem}>
                 <View style={styles.avatar} />
                 <View style={styles.personInfo}>
-                  <Text style={styles.personName}>User {item}</Text>
-                  <Text style={styles.personHandle}>@user{item}</Text>
+                  <Text style={styles.personName}>Agent {item.toString().padStart(2, '0')}</Text>
+                  <Text style={styles.personHandle}>@agent{item.toString().padStart(2, '0')}</Text>
                 </View>
               </TouchableOpacity>
             ))}

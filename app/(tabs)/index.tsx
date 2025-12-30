@@ -11,10 +11,10 @@ import { ClubhouseColors } from '@/constants/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function HomeScreen() {
-  const upcomingRooms = [
-    { id: 1, title: 'Tech Talk', host: '@techguy', time: '2:00 PM', listeners: 24 },
-    { id: 2, title: 'Business Insights', host: '@bizexpert', time: '4:00 PM', listeners: 18 },
-    { id: 3, title: 'Culture & Arts', host: '@culture', time: '6:00 PM', listeners: 31 },
+  const activeOperations = [
+    { id: 1, title: 'Operation Alpha', host: '@agent01', time: '14:00', agents: 8 },
+    { id: 2, title: 'Surveillance Detail', host: '@agent05', time: '16:00', agents: 5 },
+    { id: 3, title: 'Tactical Briefing', host: '@supervisor', time: '18:00', agents: 12 },
   ];
 
   return (
@@ -31,32 +31,32 @@ export default function HomeScreen() {
 
       <ScrollView style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.title}>Home</Text>
+          <Text style={styles.title}>Operations Center</Text>
           <TouchableOpacity style={styles.createButton}>
             <IconSymbol name="plus.circle.fill" size={28} color={ClubhouseColors.primary} />
           </TouchableOpacity>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Upcoming Rooms</Text>
-          {upcomingRooms.map((room) => (
-            <TouchableOpacity key={room.id} style={styles.roomCard}>
+          <Text style={styles.sectionTitle}>Active Operations</Text>
+          {activeOperations.map((operation) => (
+            <TouchableOpacity key={operation.id} style={styles.roomCard}>
               <View style={styles.roomHeader}>
                 <View style={styles.roomAvatar}>
-                  <Text style={styles.roomAvatarText}>{room.title.charAt(0)}</Text>
+                  <Text style={styles.roomAvatarText}>{operation.title.charAt(0)}</Text>
                 </View>
                 <View style={styles.roomInfo}>
-                  <Text style={styles.roomTitle}>{room.title}</Text>
-                  <Text style={styles.roomHost}>{room.host}</Text>
+                  <Text style={styles.roomTitle}>{operation.title}</Text>
+                  <Text style={styles.roomHost}>{operation.host}</Text>
                 </View>
                 <View style={styles.roomTime}>
-                  <Text style={styles.roomTimeText}>{room.time}</Text>
+                  <Text style={styles.roomTimeText}>{operation.time}</Text>
                 </View>
               </View>
               <View style={styles.roomFooter}>
                 <View style={styles.listenersBadge}>
                   <IconSymbol name="person.2.fill" size={14} color={ClubhouseColors.textSecondary} />
-                  <Text style={styles.listenersText}>{room.listeners} listening</Text>
+                  <Text style={styles.listenersText}>{operation.agents} agents</Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -64,9 +64,9 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Trending Now</Text>
+          <Text style={styles.sectionTitle}>Active Channels</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.trendingScroll}>
-            {['Technology', 'Business', 'Politics', 'Culture', 'Sports'].map((topic, index) => (
+            {['Surveillance', 'Tactical', 'Intelligence', 'Operations', 'Briefing'].map((topic, index) => (
               <TouchableOpacity key={index} style={styles.trendingChip}>
                 <Text style={styles.trendingChipText}>#{topic}</Text>
               </TouchableOpacity>
@@ -75,14 +75,14 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Suggested for You</Text>
+          <Text style={styles.sectionTitle}>Available Operations</Text>
           <View style={styles.suggestedList}>
             {[1, 2, 3].map((item) => (
               <TouchableOpacity key={item} style={styles.suggestedItem}>
                 <View style={styles.suggestedAvatar} />
                 <View style={styles.suggestedInfo}>
-                  <Text style={styles.suggestedName}>Room Title {item}</Text>
-                  <Text style={styles.suggestedHost}>@host{item}</Text>
+                  <Text style={styles.suggestedName}>Operation {String.fromCharCode(64 + item)}</Text>
+                  <Text style={styles.suggestedHost}>@agent{item.toString().padStart(2, '0')}</Text>
                 </View>
               </TouchableOpacity>
             ))}

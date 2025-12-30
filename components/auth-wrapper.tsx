@@ -15,16 +15,16 @@ export function AuthWrapper({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loading) return;
 
-    const inAuthGroup = segments[0] === 'sign-in' || segments[0] === 'username';
+    const inAuthGroup = segments[0] === 'sign-in' || segments[0] === 'sign-up' || segments[0] === 'username';
     const currentRoute = segments[0];
 
     if (!isAuthenticated) {
       // Not authenticated - go to sign-in
-      if (currentRoute !== 'sign-in') {
+      if (currentRoute !== 'sign-in' && currentRoute !== 'sign-up') {
         router.replace('/sign-in');
       }
     } else if (!hasUsername) {
-      // Authenticated but no username - go to username screen
+      // Authenticated but no username/organization - go to username screen
       if (currentRoute !== 'username') {
         router.replace('/username');
       }

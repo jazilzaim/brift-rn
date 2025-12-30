@@ -47,6 +47,9 @@ export default function ProfileScreen() {
             </Text>
           </View>
           <Text style={styles.username}>@{profile?.username || 'username'}</Text>
+          {profile?.organizationName && (
+            <Text style={styles.organization}>{profile.organizationName}</Text>
+          )}
           {user?.email && (
             <Text style={styles.email}>{user.email}</Text>
           )}
@@ -55,15 +58,15 @@ export default function ProfileScreen() {
         <View style={styles.statsContainer}>
           <View style={styles.statItem}>
             <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Followers</Text>
+            <Text style={styles.statLabel}>Operations</Text>
           </View>
           <View style={styles.statItem}>
             <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Following</Text>
+            <Text style={styles.statLabel}>Reports</Text>
           </View>
           <View style={styles.statItem}>
             <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Rooms</Text>
+            <Text style={styles.statLabel}>Contacts</Text>
           </View>
         </View>
 
@@ -134,6 +137,12 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     color: ClubhouseColors.text,
+    marginBottom: 4,
+  },
+  organization: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: ClubhouseColors.primary,
     marginBottom: 4,
   },
   email: {

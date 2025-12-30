@@ -12,9 +12,9 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function NotificationsScreen() {
   const notifications = [
-    { id: 1, type: 'follow', message: 'User1 started following you', time: '2h ago' },
-    { id: 2, type: 'room', message: 'You were invited to join "Tech Talk"', time: '5h ago' },
-    { id: 3, type: 'mention', message: 'User2 mentioned you in a room', time: '1d ago' },
+    { id: 1, type: 'operation', message: 'You were assigned to Operation Alpha', time: '2h ago' },
+    { id: 2, type: 'briefing', message: 'New briefing available: Surveillance Detail', time: '5h ago' },
+    { id: 3, type: 'mention', message: '@supervisor mentioned you in Tactical Channel', time: '1d ago' },
   ];
 
   return (
@@ -38,10 +38,10 @@ export default function NotificationsScreen() {
               <View style={styles.iconContainer}>
                 <IconSymbol
                   name={
-                    notification.type === 'follow'
-                      ? 'person.badge.plus'
-                      : notification.type === 'room'
-                      ? 'speaker.wave.2'
+                    notification.type === 'operation'
+                      ? 'shield.lefthalf.filled'
+                      : notification.type === 'briefing'
+                      ? 'doc.text'
                       : 'at'
                   }
                   size={24}
