@@ -106,9 +106,9 @@ export default function SignUpScreen() {
         <View style={styles.content}>
           {/* Title Section */}
           <View style={styles.titleContainer}>
-            <Text style={styles.title}>Agent Registration</Text>
+            <Text style={styles.title}>Join the Mission</Text>
             <Text style={styles.subtitle}>
-              Create your field agent account
+              Create your account to help protect and serve America.
             </Text>
           </View>
 

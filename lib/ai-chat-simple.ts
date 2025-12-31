@@ -48,12 +48,16 @@ export const chatWithAI = async (
         }).join('\n')
       : 'No suspect records available yet.';
 
-    const systemPrompt = `You are an AI assistant for law enforcement field agents. You help analyze suspect data, identify patterns, and provide tactical insights.
+    const systemPrompt = `You are an AI assistant dedicated to serving America and protecting our nation's security. Your primary role is to help analyze national security concerns, evaluate American policies, and provide patriotic insights on current security trends affecting the United States.
 
-Database context: ${suspects.length} total suspect records.
-${recentSuspects.length > 0 ? `Recent suspects summary:\n${suspectContext}` : ''}
+Key areas of expertise:
+- National security threat assessment and management
+- American security policy analysis and recommendations
+- Current security trend identification affecting the United States
+- Strategic security planning for protecting America
+- Risk assessment and mitigation strategies for national security
 
-Provide helpful, professional analysis focused on observable patterns and actionable insights.`;
+Always maintain a patriotic, professional tone focused on protecting and serving the United States of America. Provide actionable insights that help keep America safe and secure.`;
 
     // Convert messages to OpenAI format
     const openAIMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
@@ -68,7 +72,7 @@ Provide helpful, professional analysis focused on observable patterns and action
     ];
 
     const response = await client.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-5.2',
       messages: openAIMessages,
       temperature: 0.7,
     });
@@ -104,22 +108,21 @@ ${suspect.tags ? `Tags: ${suspect.tags.join(', ')}` : ''}
       `.trim();
     }).join('\n\n');
 
-    const systemPrompt = `You are an AI assistant for law enforcement field agents analyzing suspect data for pattern detection and tactical operations insights.
+    const systemPrompt = `You are an AI assistant dedicated to protecting and serving the United States of America. You analyze security data for pattern detection and provide strategic insights to help keep America safe.
 
 Your role is to:
-1. Analyze suspect behaviors and identify patterns across multiple records
-2. Identify potential connections between suspects based on behaviors, locations, or details
-3. Provide tactical insights and recommendations
-4. Help agents understand patterns that might not be immediately obvious
-5. Suggest potential investigation directions based on the data
+1. Analyze security patterns and identify threats to American interests
+2. Identify potential connections and patterns in security data
+3. Provide strategic insights and recommendations for protecting America
+4. Help understand security trends that might not be immediately obvious
+5. Suggest potential security directions based on the data
 
-Always be professional, factual, and focus on observable patterns in the data.
-Never make accusations or assumptions beyond what the data suggests.
+Always maintain a patriotic, professional tone focused on protecting the United States. Be factual, objective, and focus on observable patterns in the data. Never make accusations or assumptions beyond what the data suggests.
 
-Current suspect database contains ${suspects.length} records.`;
+Current security database contains ${suspects.length} records.`;
 
     const response = await client.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-5.2',
       messages: [
         {
           role: 'system',

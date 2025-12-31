@@ -1,28 +1,28 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { ClubhouseColors } from '@/constants/theme';
+import { useSavedPrompts } from '@/hooks/use-saved-prompts';
+import { ChatMessage, chatWithAI } from '@/lib/ai-chat-simple';
+import { useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  SafeAreaView,
-  KeyboardAvoidingView,
-  Platform,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { useSuspects } from '@/hooks/use-suspects';
-import { chatWithAI, ChatMessage } from '@/lib/ai-chat-simple';
-import { ClubhouseColors } from '@/constants/theme';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function ChatScreen() {
-  const { suspects, loading: suspectsLoading } = useSuspects();
+  const { savePrompt } = useSavedPrompts();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
-      content: 'Hello! I\'m your AI assistant for pattern analysis and tactical insights. I can help you analyze suspect data, identify patterns, and provide recommendations. What would you like to know?',
+      content: 'Welcome to AI Security Analysis. As your dedicated assistant, I\'m here to help protect and serve America. I provide insights on national security, policy analysis, and current security trends to help keep our nation safe. How can I assist you today?',
       timestamp: new Date(),
     },
   ]);
@@ -49,7 +49,7 @@ export default function ChatScreen() {
     setIsLoading(true);
 
     try {
-      const response = await chatWithAI([...messages, userMessage], suspects);
+      const response = await chatWithAI([...messages, userMessage], []);
       
       const assistantMessage: ChatMessage = {
         role: 'assistant',
@@ -82,15 +82,6 @@ export default function ChatScreen() {
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   };
 
-  if (suspectsLoading) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={ClubhouseColors.primary} />
-        </View>
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -107,13 +98,10 @@ export default function ChatScreen() {
       <View style={styles.content}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>AI Pattern Analysis</Text>
+            <Text style={styles.title}>AI Security Analysis</Text>
             <Text style={styles.subtitle}>
-              {suspects.length} suspect record{suspects.length !== 1 ? 's' : ''} available
+              Serving America's security needs with intelligence and insight
             </Text>
-          </View>
-          <View style={styles.headerIcon}>
-            <IconSymbol name="brain" size={24} color={ClubhouseColors.primary} />
           </View>
         </View>
 
@@ -142,8 +130,29 @@ export default function ChatScreen() {
                     message.role === 'user' ? styles.userBubble : styles.assistantBubble,
                   ]}
                 >
-                  <Text style={styles.messageText}>{message.content}</Text>
-                  <Text style={styles.messageTime}>{formatTime(message.timestamp)}</Text>
+                  <View style={styles.messageContent}>
+                    <Text style={styles.messageText}>{message.content}</Text>
+                    <Text style={styles.messageTime}>{formatTime(message.timestamp)}</Text>
+                  </View>
+                  {message.role === 'assistant' && index > 0 && (
+                    <TouchableOpacity
+                      style={styles.saveButton}
+                      onPress={async () => {
+                        try {
+                          // Find the user query that prompted this response
+                          const userQuery = index > 0 ? messages[index - 1]?.content : '';
+                          if (userQuery) {
+                            await savePrompt(userQuery, message.content);
+                            Alert.alert('Saved', 'Response saved to your prompts');
+                          }
+                        } catch (error: any) {
+                          Alert.alert('Error', error.message || 'Failed to save prompt');
+                        }
+                      }}
+                    >
+                      <IconSymbol name="bookmark.fill" size={16} color={ClubhouseColors.primary} />
+                    </TouchableOpacity>
+                  )}
                 </View>
               </View>
             ))}
@@ -158,7 +167,7 @@ export default function ChatScreen() {
           <View style={styles.inputContainer}>
             <TextInput
               style={styles.input}
-              placeholder="Ask about patterns, behaviors, or suspect analysis..."
+              placeholder="Ask about national security, American policies, or current security trends..."
               placeholderTextColor={ClubhouseColors.textTertiary}
               value={inputText}
               onChangeText={setInputText}
@@ -223,14 +232,6 @@ const styles = StyleSheet.create({
     color: ClubhouseColors.textSecondary,
     marginTop: 4,
   },
-  headerIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: ClubhouseColors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   chatContainer: {
     flex: 1,
   },
@@ -254,6 +255,16 @@ const styles = StyleSheet.create({
     maxWidth: '80%',
     padding: 12,
     borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  messageContent: {
+    flex: 1,
+  },
+  saveButton: {
+    padding: 4,
+    marginTop: 4,
   },
   userBubble: {
     backgroundColor: ClubhouseColors.primary,

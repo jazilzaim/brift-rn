@@ -92,9 +92,9 @@ export default function SignInScreen() {
         <View style={styles.content}>
           {/* Title Section */}
           <View style={styles.titleContainer}>
-            <Text style={styles.title}>Welcome to Brift</Text>
+            <Text style={styles.title}>Welcome Back</Text>
             <Text style={styles.subtitle}>
-              Field agent authentication portal
+              Serving America's security with intelligence and dedication.
             </Text>
           </View>
 

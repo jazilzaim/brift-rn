@@ -23,31 +23,36 @@ export default function TabLayout() {
         tabBarButton: HapticTab,
       }}>
       <Tabs.Screen
-        name="index"
+        name="chat"
         options={{
           title: 'AI Analysis',
           tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="brain" color={color} />,
         }}
       />
       <Tabs.Screen
-        name="chat"
-        options={{
-          title: 'Chat',
-          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="message.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
         name="notifications"
         options={{
-          title: 'Notifications',
-          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="bell.fill" color={color} />,
+          title: 'Saved',
+          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="bookmark.fill" color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="person.fill" color={color} />,
+          title: 'Settings',
+          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="gearshape.fill" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="index"
+        options={{
+          href: null, // Hide from tab bar
+        }}
+      />
+      <Tabs.Screen
+        name="search"
+        options={{
+          href: null, // Hide from tab bar
         }}
       />
     </Tabs>
