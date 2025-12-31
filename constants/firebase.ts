@@ -1,6 +1,6 @@
 import { Analytics, getAnalytics } from 'firebase/analytics';
 import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
-import { Auth, getAuth, initializeAuth } from 'firebase/auth';
+import { Auth, getAuth } from 'firebase/auth';
 import { Firestore, getFirestore } from 'firebase/firestore';
 import { Platform } from 'react-native';
 
@@ -25,15 +25,9 @@ let analytics: Analytics | null = null;
 if (getApps().length === 0) {
   app = initializeApp(firebaseConfig);
   
-  // Initialize Auth - use initializeAuth for React Native to avoid warnings
-  // Note: Firebase JS SDK uses memory persistence by default in React Native
-  // For full AsyncStorage persistence, consider using @react-native-firebase/auth
-  if (Platform.OS !== 'web') {
-    auth = initializeAuth(app);
-  } else {
-    // For web, use getAuth (default persistence)
-    auth = getAuth(app);
-  }
+  // Initialize Auth - use getAuth for proper persistence across app restarts
+  // getAuth provides automatic persistence in React Native and Web
+  auth = getAuth(app);
   
   // Initialize Firestore
   db = getFirestore(app);
@@ -45,17 +39,8 @@ if (getApps().length === 0) {
 } else {
   app = getApps()[0];
   
-  // Get existing auth instance or initialize if needed
-  try {
-    auth = getAuth(app);
-  } catch (error) {
-    // Auth not yet initialized, initialize it
-    if (Platform.OS !== 'web') {
-      auth = initializeAuth(app);
-    } else {
-      auth = getAuth(app);
-    }
-  }
+  // Get existing auth instance - Firebase Auth automatically persists user sessions
+  auth = getAuth(app);
   
   // Initialize Firestore
   db = getFirestore(app);

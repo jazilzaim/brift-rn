@@ -13,7 +13,7 @@ import {
   Alert,
 } from 'react-native';
 import { useSuspects } from '@/hooks/use-suspects';
-import { chatWithAI, ChatMessage } from '@/lib/ai-chat';
+import { chatWithAI, ChatMessage } from '@/lib/ai-chat-simple';
 import { ClubhouseColors } from '@/constants/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 

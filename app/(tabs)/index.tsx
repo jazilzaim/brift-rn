@@ -1,23 +1,132 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
+  TextInput,
   TouchableOpacity,
+  ScrollView,
   SafeAreaView,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useSuspects } from '@/hooks/use-suspects';
+import { chatWithAI, ChatMessage } from '@/lib/ai-chat-simple';
 import { ClubhouseColors } from '@/constants/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function HomeScreen() {
-  const router = useRouter();
-  const activeOperations = [
-    { id: 1, title: 'Operation Alpha', host: '@agent01', time: '14:00', agents: 8 },
-    { id: 2, title: 'Surveillance Detail', host: '@agent05', time: '16:00', agents: 5 },
-    { id: 3, title: 'Tactical Briefing', host: '@supervisor', time: '18:00', agents: 12 },
-  ];
+  const { suspects, loading: suspectsLoading, addSuspect } = useSuspects();
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      role: 'assistant',
+      content: 'Welcome to AI Pattern Analysis. I can help you analyze suspect data, identify patterns, and provide tactical insights. You can also add new suspect records directly here. What would you like to know?',
+      timestamp: new Date(),
+    },
+  ]);
+  const [inputText, setInputText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [showAddSuspect, setShowAddSuspect] = useState(false);
+  const [suspectForm, setSuspectForm] = useState({
+    name: '',
+    aliases: '',
+    behaviors: '',
+    details: '',
+  });
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    scrollViewRef.current?.scrollToEnd({ animated: true });
+  }, [messages]);
+
+  const handleSend = async () => {
+    if (!inputText.trim() || isLoading) return;
+
+    const userMessage: ChatMessage = {
+      role: 'user',
+      content: inputText.trim(),
+      timestamp: new Date(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setInputText('');
+    setIsLoading(true);
+
+    try {
+      const response = await chatWithAI([...messages, userMessage], suspects);
+      
+      const assistantMessage: ChatMessage = {
+        role: 'assistant',
+        content: response,
+        timestamp: new Date(),
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error: any) {
+      console.error('Chat error:', error);
+      
+      if (error.message?.includes('API_KEY') || error.message?.includes('api key')) {
+        Alert.alert(
+          'Configuration Required',
+          'Please set EXPO_PUBLIC_OPENAI_API_KEY in your environment variables to use AI chat.'
+        );
+      } else {
+        Alert.alert('Error', error.message || 'Failed to get AI response. Please try again.');
+      }
+
+      setMessages((prev) => prev.slice(0, -1));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAddSuspect = async () => {
+    if (!suspectForm.name.trim() || !suspectForm.details.trim() || !suspectForm.behaviors.trim()) {
+      Alert.alert('Error', 'Please fill in name, behaviors, and details');
+      return;
+    }
+
+    try {
+      await addSuspect({
+        name: suspectForm.name,
+        aliases: suspectForm.aliases,
+        age: '',
+        physicalDescription: '',
+        behaviors: suspectForm.behaviors,
+        details: suspectForm.details,
+        notes: '',
+        tags: '',
+      });
+
+      setSuspectForm({ name: '', aliases: '', behaviors: '', details: '' });
+      setShowAddSuspect(false);
+      
+      const successMessage: ChatMessage = {
+        role: 'assistant',
+        content: `✅ Suspect record "${suspectForm.name}" has been added. I can now analyze this data along with other records.`,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, successMessage]);
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to add suspect record');
+    }
+  };
+
+  const formatTime = (date: Date) => {
+    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  if (suspectsLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={ClubhouseColors.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -31,77 +140,129 @@ export default function HomeScreen() {
         <View style={[styles.flagStripe, { backgroundColor: ClubhouseColors.americanWhite }]} />
       </View>
 
-      <ScrollView style={styles.content}>
+      <View style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.title}>Operations Center</Text>
-        </View>
-        
-        <TouchableOpacity 
-          style={styles.quickActionCard}
-          onPress={() => router.push('/(tabs)/suspects')}
-        >
-          <IconSymbol name="person.fill.questionmark" size={32} color={ClubhouseColors.primary} />
-          <View style={styles.quickActionContent}>
-            <Text style={styles.quickActionTitle}>Suspect Records</Text>
-            <Text style={styles.quickActionSubtitle}>
-              Input and analyze suspect data for pattern detection
+          <View>
+            <Text style={styles.title}>AI Pattern Analysis</Text>
+            <Text style={styles.subtitle}>
+              {suspects.length} suspect record{suspects.length !== 1 ? 's' : ''} in database
             </Text>
           </View>
-          <IconSymbol name="chevron.right" size={20} color={ClubhouseColors.textTertiary} />
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={() => setShowAddSuspect(!showAddSuspect)}
+          >
+            <IconSymbol
+              name={showAddSuspect ? 'xmark' : 'plus'}
+              size={24}
+              color={ClubhouseColors.text}
+            />
+          </TouchableOpacity>
+        </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Active Operations</Text>
-          {activeOperations.map((operation) => (
-            <TouchableOpacity key={operation.id} style={styles.roomCard}>
-              <View style={styles.roomHeader}>
-                <View style={styles.roomAvatar}>
-                  <Text style={styles.roomAvatarText}>{operation.title.charAt(0)}</Text>
-                </View>
-                <View style={styles.roomInfo}>
-                  <Text style={styles.roomTitle}>{operation.title}</Text>
-                  <Text style={styles.roomHost}>{operation.host}</Text>
-                </View>
-                <View style={styles.roomTime}>
-                  <Text style={styles.roomTimeText}>{operation.time}</Text>
-                </View>
-              </View>
-              <View style={styles.roomFooter}>
-                <View style={styles.listenersBadge}>
-                  <IconSymbol name="person.2.fill" size={14} color={ClubhouseColors.textSecondary} />
-                  <Text style={styles.listenersText}>{operation.agents} agents</Text>
-                </View>
-              </View>
+        {showAddSuspect && (
+          <View style={styles.addSuspectForm}>
+            <Text style={styles.formTitle}>Add Suspect Record</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Name *"
+              placeholderTextColor={ClubhouseColors.textTertiary}
+              value={suspectForm.name}
+              onChangeText={(text) => setSuspectForm({ ...suspectForm, name: text })}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Aliases (comma-separated)"
+              placeholderTextColor={ClubhouseColors.textTertiary}
+              value={suspectForm.aliases}
+              onChangeText={(text) => setSuspectForm({ ...suspectForm, aliases: text })}
+            />
+            <TextInput
+              style={[styles.input, styles.textArea]}
+              placeholder="Behaviors (comma-separated) *"
+              placeholderTextColor={ClubhouseColors.textTertiary}
+              value={suspectForm.behaviors}
+              onChangeText={(text) => setSuspectForm({ ...suspectForm, behaviors: text })}
+              multiline
+            />
+            <TextInput
+              style={[styles.input, styles.textArea]}
+              placeholder="Details *"
+              placeholderTextColor={ClubhouseColors.textTertiary}
+              value={suspectForm.details}
+              onChangeText={(text) => setSuspectForm({ ...suspectForm, details: text })}
+              multiline
+              numberOfLines={3}
+            />
+            <TouchableOpacity style={styles.submitButton} onPress={handleAddSuspect}>
+              <Text style={styles.submitButtonText}>Add Record</Text>
             </TouchableOpacity>
-          ))}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Active Channels</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.trendingScroll}>
-            {['Surveillance', 'Tactical', 'Intelligence', 'Operations', 'Briefing'].map((topic, index) => (
-              <TouchableOpacity key={index} style={styles.trendingChip}>
-                <Text style={styles.trendingChipText}>#{topic}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Available Operations</Text>
-          <View style={styles.suggestedList}>
-            {[1, 2, 3].map((item) => (
-              <TouchableOpacity key={item} style={styles.suggestedItem}>
-                <View style={styles.suggestedAvatar} />
-                <View style={styles.suggestedInfo}>
-                  <Text style={styles.suggestedName}>Operation {String.fromCharCode(64 + item)}</Text>
-                  <Text style={styles.suggestedHost}>@agent{item.toString().padStart(2, '0')}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
           </View>
-        </View>
-      </ScrollView>
+        )}
+
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.chatContainer}
+          keyboardVerticalOffset={100}
+        >
+          <ScrollView
+            ref={scrollViewRef}
+            style={styles.messagesContainer}
+            contentContainerStyle={styles.messagesContent}
+            onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+          >
+            {messages.map((message, index) => (
+              <View
+                key={index}
+                style={[
+                  styles.messageWrapper,
+                  message.role === 'user' ? styles.userMessageWrapper : styles.assistantMessageWrapper,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.messageBubble,
+                    message.role === 'user' ? styles.userBubble : styles.assistantBubble,
+                  ]}
+                >
+                  <Text style={styles.messageText}>{message.content}</Text>
+                  <Text style={styles.messageTime}>{formatTime(message.timestamp)}</Text>
+                </View>
+              </View>
+            ))}
+            {isLoading && (
+              <View style={styles.loadingMessage}>
+                <ActivityIndicator size="small" color={ClubhouseColors.textSecondary} />
+                <Text style={styles.loadingText}>Analyzing...</Text>
+              </View>
+            )}
+          </ScrollView>
+
+          <View style={styles.inputContainer}>
+            <TextInput
+              style={styles.input}
+              placeholder="Ask about patterns, behaviors, or suspect analysis..."
+              placeholderTextColor={ClubhouseColors.textTertiary}
+              value={inputText}
+              onChangeText={setInputText}
+              multiline
+              maxLength={500}
+              editable={!isLoading}
+            />
+            <TouchableOpacity
+              style={[styles.sendButton, (!inputText.trim() || isLoading) && styles.sendButtonDisabled]}
+              onPress={handleSend}
+              disabled={!inputText.trim() || isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator size="small" color={ClubhouseColors.text} />
+              ) : (
+                <IconSymbol name="paperplane.fill" size={20} color={ClubhouseColors.text} />
+              )}
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -122,160 +283,148 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 20,
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: ClubhouseColors.border,
   },
   title: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '700',
     color: ClubhouseColors.text,
   },
-  createButton: {
+  subtitle: {
+    fontSize: 14,
+    color: ClubhouseColors.textSecondary,
+    marginTop: 4,
+  },
+  addButton: {
     width: 44,
     height: 44,
+    borderRadius: 22,
+    backgroundColor: ClubhouseColors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  section: {
-    paddingHorizontal: 16,
-    marginBottom: 32,
+  addSuspectForm: {
+    backgroundColor: ClubhouseColors.surface,
+    margin: 16,
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: ClubhouseColors.border,
   },
-  sectionTitle: {
-    fontSize: 20,
+  formTitle: {
+    fontSize: 18,
     fontWeight: '600',
     color: ClubhouseColors.text,
+    marginBottom: 12,
+  },
+  input: {
+    backgroundColor: ClubhouseColors.background,
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 15,
+    color: ClubhouseColors.text,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: ClubhouseColors.border,
+  },
+  textArea: {
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+  submitButton: {
+    backgroundColor: ClubhouseColors.primary,
+    borderRadius: 8,
+    padding: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitButtonText: {
+    color: ClubhouseColors.text,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  chatContainer: {
+    flex: 1,
+  },
+  messagesContainer: {
+    flex: 1,
+  },
+  messagesContent: {
+    padding: 16,
+    paddingBottom: 20,
+  },
+  messageWrapper: {
     marginBottom: 16,
   },
-  roomCard: {
-    backgroundColor: ClubhouseColors.surface,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
+  userMessageWrapper: {
+    alignItems: 'flex-end',
   },
-  roomHeader: {
+  assistantMessageWrapper: {
+    alignItems: 'flex-start',
+  },
+  messageBubble: {
+    maxWidth: '80%',
+    padding: 12,
+    borderRadius: 16,
+  },
+  userBubble: {
+    backgroundColor: ClubhouseColors.primary,
+    borderBottomRightRadius: 4,
+  },
+  assistantBubble: {
+    backgroundColor: ClubhouseColors.surface,
+    borderBottomLeftRadius: 4,
+  },
+  messageText: {
+    fontSize: 15,
+    color: ClubhouseColors.text,
+    lineHeight: 20,
+  },
+  messageTime: {
+    fontSize: 11,
+    color: ClubhouseColors.textSecondary,
+    marginTop: 6,
+    opacity: 0.7,
+  },
+  loadingMessage: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-    gap: 12,
+    gap: 8,
+    padding: 12,
   },
-  roomAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+  loadingText: {
+    fontSize: 14,
+    color: ClubhouseColors.textSecondary,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: ClubhouseColors.border,
+    backgroundColor: ClubhouseColors.background,
+    gap: 12,
+    alignItems: 'flex-end',
+  },
+  sendButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: ClubhouseColors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  roomAvatarText: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: ClubhouseColors.text,
-  },
-  roomInfo: {
-    flex: 1,
-  },
-  roomTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: ClubhouseColors.text,
-    marginBottom: 4,
-  },
-  roomHost: {
-    fontSize: 14,
-    color: ClubhouseColors.textSecondary,
-  },
-  roomTime: {
-    backgroundColor: ClubhouseColors.surfaceElevated,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  roomTimeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: ClubhouseColors.primary,
-  },
-  roomFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  listenersBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  listenersText: {
-    fontSize: 14,
-    color: ClubhouseColors.textSecondary,
-  },
-  trendingScroll: {
-    marginHorizontal: -16,
-    paddingHorizontal: 16,
-  },
-  trendingChip: {
-    backgroundColor: ClubhouseColors.surface,
-    borderRadius: 20,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    marginRight: 12,
-  },
-  trendingChipText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: ClubhouseColors.text,
-  },
-  suggestedList: {
-    gap: 16,
-  },
-  suggestedItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  suggestedAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: ClubhouseColors.secondary,
-  },
-  suggestedInfo: {
-    flex: 1,
-  },
-  suggestedName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: ClubhouseColors.text,
-    marginBottom: 4,
-  },
-  suggestedHost: {
-    fontSize: 14,
-    color: ClubhouseColors.textSecondary,
-  },
-  quickActionCard: {
-    flexDirection: 'row',
-    backgroundColor: ClubhouseColors.surface,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 24,
-    alignItems: 'center',
-    gap: 16,
-  },
-  quickActionContent: {
-    flex: 1,
-  },
-  quickActionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: ClubhouseColors.text,
-    marginBottom: 4,
-  },
-  quickActionSubtitle: {
-    fontSize: 14,
-    color: ClubhouseColors.textSecondary,
-    lineHeight: 20,
+  sendButtonDisabled: {
+    opacity: 0.5,
   },
 });

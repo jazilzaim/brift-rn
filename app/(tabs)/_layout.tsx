@@ -25,22 +25,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="suspects"
-        options={{
-          title: 'Suspects',
-          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="person.fill.questionmark" color={color} />,
+          title: 'AI Analysis',
+          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="brain" color={color} />,
         }}
       />
       <Tabs.Screen
         name="chat"
         options={{
-          title: 'AI Analysis',
-          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="brain" color={color} />,
+          title: 'Chat',
+          tabBarIcon: ({ color, size }) => <IconSymbol size={size || 24} name="message.fill" color={color} />,
         }}
       />
       <Tabs.Screen

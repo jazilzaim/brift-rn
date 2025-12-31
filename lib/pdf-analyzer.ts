@@ -1,9 +1,8 @@
-import { ChatOpenAI } from '@langchain/openai';
-import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import OpenAI from 'openai';
 import Constants from 'expo-constants';
 
-// Initialize OpenAI LLM
-const getChatModel = () => {
+// Initialize OpenAI client
+const getOpenAIClient = () => {
   const apiKey = 
     process.env.EXPO_PUBLIC_OPENAI_API_KEY ||
     Constants.expoConfig?.extra?.openaiApiKey ||
@@ -13,10 +12,9 @@ const getChatModel = () => {
     throw new Error('OPENAI_API_KEY not found. Please set EXPO_PUBLIC_OPENAI_API_KEY in your environment variables.');
   }
 
-  return new ChatOpenAI({
-    modelName: 'gpt-4o-mini',
-    temperature: 0.7,
-    openAIApiKey: apiKey,
+  return new OpenAI({
+    apiKey: apiKey,
+    dangerouslyAllowBrowser: true, // Required for React Native/Expo
   });
 };
 
@@ -38,7 +36,7 @@ export const analyzePDFText = async (
   query: string
 ): Promise<string> => {
   try {
-    const model = getChatModel();
+    const client = getOpenAIClient();
 
     const systemPrompt = `You are an AI assistant for law enforcement field agents analyzing documents and reports.
 
@@ -52,15 +50,22 @@ Your role is to:
 
 Always be professional, factual, and focus on observable information in the document.`;
 
-    const messages = [
-      new SystemMessage(systemPrompt),
-      new HumanMessage(
-        `Document Content:\n\n${pdfText}\n\n\nUser Query: ${query}`
-      ),
-    ];
+    const response = await client.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: [
+        {
+          role: 'system',
+          content: systemPrompt,
+        },
+        {
+          role: 'user',
+          content: `Document Content:\n\n${pdfText}\n\n\nUser Query: ${query}`,
+        },
+      ],
+      temperature: 0.7,
+    });
 
-    const response = await model.invoke(messages);
-    return response.content as string;
+    return response.choices[0]?.message?.content || 'No response from AI';
   } catch (error) {
     console.error('Error analyzing PDF text:', error);
     throw error;
